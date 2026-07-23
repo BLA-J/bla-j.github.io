@@ -1,249 +1,553 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>服务器入服审核试题</title>
-    <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-        .container { background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 90%; max-width: 500px; text-align: center; }
-        h1 { color: #333; margin-bottom: 20px; font-size: 24px; }
-        
-        /* 通用输入样式 */
-        .input-group { margin-bottom: 15px; text-align: left; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
-        input[type="text"], input[type="number"], input[type="file"] { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; font-size: 14px; }
-        input[type="file"] { padding: 5px; background: #fafafa; }
-        
-        /* 按钮样式 */
-        button { background-color: #4CAF50; color: white; padding: 12px 24px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; transition: background 0.3s; width: 100%; margin-top: 10px; }
-        button:hover { background-color: #45a049; }
-        button.retry-btn { background-color: #ff9800; } /* 重做按钮颜色 */
-        button.retry-btn:hover { background-color: #e68a00; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人主页</title>
+<style>
+  /* ========== 全局重置 & 变量 ========== */
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface-hover: #222633;
+    --border: #2a2e3d;
+    --text: #e4e6ed;
+    --text-muted: #8b8fa3;
+    --accent: #6c63ff;
+    --accent-glow: rgba(108, 99, 255, 0.25);
+    --radius: 16px;
+    --nav-height: 64px;
+  }
 
-        /* 题目区域样式 */
-        .question-box { display: none; }
-        .question-text { font-size: 18px; margin-bottom: 20px; font-weight: bold; text-align: left; color: #333; }
-        .options { display: flex; flex-direction: column; gap: 10px; }
-        .option-btn { background-color: #fff; color: #333; border: 1px solid #ccc; text-align: left; padding: 15px; border-radius: 5px; cursor: pointer; transition: all 0.2s; }
-        .option-btn:hover { background-color: #e8f5e9; border-color: #4CAF50; }
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-        /* 结果区域样式 */
-        .result-box { display: none; padding: 20px; border-radius: 5px; margin-top: 20px; }
-        .success-box { border: 2px solid #4CAF50; background: #f9fff9; color: #333; }
-        .fail-box { border: 2px solid #f44336; background: #ffebee; color: #333; }
-        
-        .score-display { font-size: 32px; font-weight: bold; margin: 10px 0; }
-        .score-success { color: #4CAF50; }
-        .score-fail { color: #f44336; }
-        
-        .preview-img { max-width: 100%; height: auto; border-radius: 5px; margin-top: 15px; border: 1px solid #ddd; display: none; }
-        .warning { color: #ff9800; font-size: 14px; margin-top: 15px; font-weight: bold; }
-    </style>
+  html { scroll-behavior: smooth; scroll-padding-top: var(--nav-height); }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ========== 导航栏 ========== */
+  .navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--nav-height);
+    background: rgba(15, 17, 23, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 clamp(24px, 5vw, 80px);
+  }
+
+  .nav-logo {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    gap: 8px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: color 0.2s, background 0.2s;
+  }
+  .nav-links a:hover,
+  .nav-links a.active {
+    color: var(--text);
+    background: var(--surface);
+  }
+
+  .nav-socials {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .nav-socials a {
+    color: var(--text-muted);
+    transition: color 0.2s, transform 0.2s;
+    display: flex;
+    align-items: center;
+  }
+  .nav-socials a:hover {
+    color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .nav-socials svg { width: 20px; height: 20px; }
+
+  /* 移动端汉堡菜单 */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px;
+  }
+  .hamburger span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: var(--text);
+    border-radius: 2px;
+    transition: 0.3s;
+  }
+
+  /* ========== 主体内容 ========== */
+  .main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: calc(var(--nav-height) + 40px) clamp(24px, 5vw, 80px) 80px;
+  }
+
+  /* ========== Hero 区域 ========== */
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+    margin-bottom: 80px;
+  }
+
+  .hero-text h1 {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    letter-spacing: -1px;
+  }
+  .hero-text h1 .highlight {
+    background: linear-gradient(135deg, var(--accent), #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-text p {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    margin-bottom: 32px;
+    max-width: 480px;
+  }
+
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+  .hero-tags span {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    border: none;
+  }
+  .btn:hover { transform: translateY(-2px); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 20px var(--accent-glow);
+  }
+  .btn-primary:hover { box-shadow: 0 6px 30px var(--accent-glow); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { background: var(--surface); }
+
+  /* Hero 右侧视觉卡片 */
+  .hero-visual {
+    position: relative;
+    height: 380px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .visual-card {
+    width: 280px;
+    height: 340px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .visual-card .avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #a78bfa);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .visual-card .name { font-size: 1.2rem; font-weight: 700; }
+  .visual-card .role { color: var(--text-muted); font-size: 0.9rem; }
+
+  .floating-badge {
+    position: absolute;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    animation: float 4s ease-in-out infinite;
+  }
+  .floating-badge:nth-child(2) { top: 20px; right: -20px; animation-delay: 0s; }
+  .floating-badge:nth-child(3) { bottom: 40px; left: -30px; animation-delay: 1.5s; }
+  .floating-badge:nth-child(4) { bottom: -10px; right: 20px; animation-delay: 3s; }
+
+  .floating-badge .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #34d399;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* ========== 区块标题 ========== */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .section-header h2 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .section-header .line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ========== 卡片网格（错落布局）========== */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 80px;
+  }
+
+  /* 让某些卡片跨列，制造层次感 */
+  .card-grid .card:nth-child(1) { grid-column: span 2; }
+  .card-grid .card:nth-child(4) { grid-column: span 2; }
+  .card-grid .card:nth-child(7) { grid-column: span 3; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(108, 99, 255, 0.4);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  }
+  .card:hover::before { opacity: 1; }
+
+  .card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(108, 99, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    font-size: 1.3rem;
+  }
+
+  .card h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .card p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  .card .card-meta {
+    margin-top: 16px;
+    display: flex;
+    gap: 16px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .card .card-meta span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* ========== 时间线（经历）========== */
+  .timeline {
+    margin-bottom: 80px;
+    position: relative;
+    padding-left: 32px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: var(--border);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 32px;
+    padding-left: 24px;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -28px;
+    top: 8px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--bg);
+  }
+
+  .timeline-item .date {
+    font-size: 0.82rem;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .timeline-item h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .timeline-item p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  /* ========== 技能标签云 ========== */
+  .skills-section { margin-bottom: 80px; }
+
+  .skill-category {
+    margin-bottom: 24px;
+  }
+  .skill-category h3 {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .skill-tags span {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    transition: border-color 0.2s, background 0.2s;
+    cursor: default;
+  }
+  .skill-tags span:hover {
+    border-color: var(--accent);
+    background: rgba(108, 99, 255, 0.08);
+  }
+
+  /* ========== 联系区域 ========== */
+  .contact-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 48px;
+    text-align: center;
+  }
+  .contact-section h2 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .contact-section p {
+    color: var(--text-muted);
+    margin-bottom: 28px;
+    font-size: 1rem;
+  }
+  .contact-links {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .contact-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 600;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .contact-links a:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .contact-links a svg { width: 18px; height: 18px; }
+
+  /* ========== 页脚 ========== */
+  .footer {
+    text-align: center;
+    padding: 32px 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  /* ========== 移动端适配 ========== */
+  @media (max-width: 900px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .hero-visual { height: 300px; }
+    .card-grid {
+      grid-template-columns: 1fr;
+    }
+    .card-grid .card:nth-child(n) { grid-column: span 1; }
+    .floating-badge:nth-child(2) { right: 0; }
+    .floating-badge:nth-child(3) { left: 0; }
+  }
+
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .nav-links.open {
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      top: var(--nav-height);
+      left: 0; right: 0;
+      background: rgba(15, 17, 23, 0.97);
+      backdrop-filter: blur(16px);
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      gap: 4px;
+    }
+    .hamburger { display: flex; }
+    .hero-text h1 { font-size: 2rem; }
+    .contact-section { padding: 32px 20px; }
+    .main { padding-top: calc(var(--nav-height) + 24px); }
+  }
+</style>
 </head>
 <body>
 
-<div class="container">
-    <!-- 1. 登录与信息录入界面 -->
-    <div id="login-screen">
-        <h1>🎮 服务器入服审核</h1>
-        <p style="color:#666; font-size:14px; margin-bottom: 20px;">满分20分，请认真作答</p>
-        
-        <div class="input-group">
-            <label>QQ号码：</label>
-            <input type="number" id="qq-input" placeholder="请输入您的QQ号">
-        </div>
-        <div class="input-group">
-            <label>游戏ID (Minecraft ID)：</label>
-            <input type="text" id="id-input" placeholder="请输入您的游戏名字">
-        </div>
-        <!-- 新增：三连截图上传 -->
-        <div class="input-group">
-            <label>三连截图 (必传)：</label>
-            <input type="file" id="screenshot-input" accept="image/*">
-            <small style="color:#999;">请上传点赞、投币、收藏的截图证明</small>
-        </div>
+<!-- ========== 导航栏 ========== -->
+<nav class="navbar">
+  <a href="#" class="nav-logo">Your<span>Name</span></a>
 
-        <button onclick="startQuiz()">开始答题</button>
-    </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about" class="active">关于</a></li>
+    <li><a href="#projects">项目</a></li>
+    <li><a href="#experience">经历</a></li>
+    <li><a href="#skills">技能</a></li>
+    <li><a href="#contact">联系</a></li>
+  </ul>
 
-    <!-- 2. 答题界面 -->
-    <div id="quiz-screen" class="question-box">
-        <div class="question-text" id="q-text">题目加载中...</div>
-        <div class="options" id="options-container">
-            <!-- 选项会动态生成 -->
-        </div>
-        <div style="margin-top: 20px; font-size: 12px; color: #999;">
-            进度：<span id="progress">1</span> / 20
-        </div>
-    </div>
-
-    <!-- 3. 结果界面 -->
-    <div id="result-screen" class="result-box">
-        <h2 id="result-title">审核结果</h2>
-        <div class="info-display" style="margin-bottom: 10px; color: #666;">
-            QQ：<span id="res-qq"></span> | ID：<span id="res-id"></span>
-        </div>
-        
-        <div>您的最终得分：</div>
-        <div class="score-display" id="final-score">0 / 20</div>
-        
-        <div id="result-message"></div>
-
-        <!-- 截图预览区域 -->
-        <div style="margin-top: 20px; text-align: left;">
-            <label style="font-size: 12px; color: #666;">凭证截图：</label>
-            <img id="final-image" class="preview-img" src="" alt="截图预览">
-        </div>
-
-        <button id="action-btn" onclick="handleResultAction()">确定</button>
-    </div>
-</div>
-
-<script>
-    // --- 题库数据 ---
-    const questions = [
-        { q: "1. (基岩版) 下界传送门最少需要多少块黑曜石？", options: ["A. 8块", "B. 10块", "C. 12块", "D. 14块"], ans: 1 },
-        { q: "2. (基岩版) 关于“床”的特性，以下说法正确的是？", options: ["A. 在下界爆炸威力比末地小", "B. 可以在水中放置并睡觉", "C. 只有晚上才能睡觉", "D. 爆炸无法破坏黑曜石"], ans: 1 },
-        { q: "3. (基岩版) 想要让活塞推动粘液块带动旁边的方块，必须使用什么激活？", options: ["A. 红石火把直接连接", "B. 拉杆直接连接", "C. 红石块", "D. 阳光传感器"], ans: 2 },
-        { q: "4. (基岩版) 哪种生物在水中会被淹死？", options: ["A. 守卫者", "B. 溺尸", "C. 海豚", "D. 鳕鱼"], ans: 2 },
-        { q: "5. (基岩版) 铁傀儡会在多少个村民以上自动生成？", options: ["A. 5个", "B. 10个", "C. 15个", "D. 20个"], ans: 3 },
-        { q: "6. (基岩版) 附魔台最高等级的附魔需要多少级经验？", options: ["A. 30级", "B. 50级", "C. 100级", "D. 250级"], ans: 0 },
-        { q: "7. (基岩版) 苦力怕被骷髅射死后会掉落什么？", options: ["A. 唱片", "B. 火药", "C. 头颅", "D. 骨头"], ans: 1 },
-        { q: "8. 有人在群里骂你，你应该怎么做？", options: ["A. 骂回去", "B. 找管理员举报", "C. 退群", "D. 叫朋友一起骂"], ans: 1 },
-        { q: "9. 发现别人建筑很好看，想住进去，应该？", options: ["A. 直接搬进去", "B. 拆掉重盖", "C. 询问主人是否允许", "D. 偷偷放箱子"], ans: 2 },
-        { q: "10. 服务器内禁止的行为是？", options: ["A. 钓鱼", "B. 种树", "C. 卡服/卡顿机器", "D. 挖矿"], ans: 2 },
-        { q: "11. 看到别人在公屏吵架，你应该？", options: ["A. 煽风点火", "B. 保持中立或劝架", "C. 跟着一起骂", "D. 截图发给管理"], ans: 3 },
-        { q: "12. 遇到BUG应该？", options: ["A. 利用BUG刷物品", "B. 告诉朋友悄悄用", "C. 立即上报管理", "D. 发到网上炫耀"], ans: 2 },
-        { q: "13. 游戏进不去，显示“无法连接”，首先应该检查？", options: ["A. 电脑屏幕亮没亮", "B. 自己的网络/WIFI", "C. 键盘坏了", "D. 鼠标垫歪了"], ans: 1 },
-        { q: "14. 别人送你钻石剑，你应该说？", options: ["A. 垃圾", "B. 谢谢", "C. 还要附魔", "D. 怎么不是下界合金"], ans: 1 },
-        { q: "15. 服务器规定“禁止偷窃”，这意味着？", options: ["A. 只要不被发现就可以", "B. 只有贵重物品不能拿", "C. 任何非己方箱子的东西都不能动", "D. 可以拿食物"], ans: 2 },
-        { q: "16. 如果你不小心破坏了别人的家，应该？", options: ["A. 跑路", "B. 说是别人干的", "C. 道歉并赔偿修复", "D. 再踩两脚"], ans: 2 },
-        { q: "17. 管理员在线时，你可以？", options: ["A. 疯狂私聊骚扰", "B. 正常游戏，有事再问", "C. 盯着他看", "D. 让他帮你写作业"], ans: 1 },
-        { q: "18. 关于“熊孩子”的定义，以下哪个符合？", options: ["A. 喜欢玩泥巴的小孩", "B. 恶意破坏他人建筑的人", "C. 新手玩家", "D. 喜欢探险的玩家"], ans: 1 },
-        { q: "19. 想要在这个服务器长期玩下去，最重要的是？", options: ["A. 装备最好", "B. 建筑最美", "C. 遵守规则，尊重他人", "D. 在线时长最长"], ans: 2 },
-        { q: "20. 最后一题，你准备好遵守服务器规则了吗？", options: ["A. 准备好了", "B. 试试看吧", "C. 不一定", "D. 没准备好"], ans: 0 }
-    ];
-
-    let currentQuestionIndex = 0;
-    let score = 0;
-    let userQQ = "";
-    let userID = "";
-    let uploadedImageBase64 = ""; // 存储截图
-
-    // 监听截图上传
-    document.getElementById('screenshot-input').addEventListener('change', function(event) {
-        const file = event.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                uploadedImageBase64 = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-    });
-
-    function startQuiz() {
-        userQQ = document.getElementById('qq-input').value;
-        userID = document.getElementById('id-input').value;
-        const fileInput = document.getElementById('screenshot-input');
-
-        if (!userQQ || !userID) {
-            alert("请填写完整的QQ号和游戏ID！");
-            return;
-        }
-        if (fileInput.files.length === 0) {
-            alert("请务必上传“三连截图”！");
-            return;
-        }
-
-        document.getElementById('login-screen').style.display = 'none';
-        document.getElementById('quiz-screen').style.display = 'block';
-        loadQuestion();
-    }
-
-    function loadQuestion() {
-        const qData = questions[currentQuestionIndex];
-        document.getElementById('q-text').innerText = qData.q;
-        document.getElementById('progress').innerText = currentQuestionIndex + 1;
-        
-        const optionsDiv = document.getElementById('options-container');
-        optionsDiv.innerHTML = '';
-        
-        qData.options.forEach((opt, index) => {
-            const btn = document.createElement('button');
-            btn.className = 'option-btn';
-            btn.innerText = opt;
-            btn.onclick = () => selectOption(index);
-            optionsDiv.appendChild(btn);
-        });
-    }
-
-    function selectOption(selectedIndex) {
-        if (selectedIndex === questions[currentQuestionIndex].ans) {
-            score++;
-        }
-        currentQuestionIndex++;
-        if (currentQuestionIndex < questions.length) {
-            loadQuestion();
-        } else {
-            showResult();
-        }
-    }
-
-    function showResult() {
-        document.getElementById('quiz-screen').style.display = 'none';
-        const resultScreen = document.getElementById('result-screen');
-        resultScreen.style.display = 'block';
-
-        // 填充基本信息
-        document.getElementById('res-qq').innerText = userQQ;
-        document.getElementById('res-id').innerText = userID;
-        document.getElementById('final-score').innerText = score + " / 20";
-        
-        // 显示图片
-        const imgElement = document.getElementById('final-image');
-        imgElement.src = uploadedImageBase64;
-        imgElement.style.display = 'block';
-
-        const actionBtn = document.getElementById('action-btn');
-        const resultMsg = document.getElementById('result-message');
-
-        // --- 判定逻辑 ---
-        if (score >= 15) {
-            // 通过
-            resultScreen.className = "result-box success-box";
-            document.getElementById('final-score').className = "score-display score-success";
-            resultMsg.innerHTML = "<p>✅ <strong>审核通过！</strong> 请截图保存此页面。</p>";
-            actionBtn.innerText = "完成";
-            actionBtn.onclick = function() { alert("感谢参与审核！"); };
-        } else {
-            // 未通过
-            resultScreen.className = "result-box fail-box";
-            document.getElementById('final-score').className = "score-display score-fail";
-            resultMsg.innerHTML = "<p>❌ <strong>审核未通过</strong>，分数低于15分。</p>";
-            actionBtn.innerText = "重做";
-            actionBtn.className = "retry-btn"; // 改变按钮颜色
-            actionBtn.onclick = resetForm;
-        }
-    }
-
-    function resetForm() {
-        // 重置所有变量和界面
-        currentQuestionIndex = 0;
-        score = 0;
-        userQQ = "";
-        userID = "";
-        uploadedImageBase64 = "";
-        
-        document.getElementById('qq-input').value = '';
-        document.getElementById('id-input').value = '';
-        document.getElementById('screenshot-input').value = '';
-        
-        document.getElementById('result-screen').style.display = 'none';
-        document.getElementById('login-screen').style.display = 'block';
-    }
-</script>
-
-</body>
-</html>
+  <div class="nav-socials">
+    <!-- GitHub -->
+    <a href="https://github.com/your-username" target="_blank" rel="noopener" title="GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08
